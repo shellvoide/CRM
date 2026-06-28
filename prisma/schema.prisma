@@ -1,0 +1,105 @@
+// FundingCRM data model — SQLite via Prisma.
+// Companies the background agents discover, their funding rounds,
+// per-company CRM notes, and a log of every agent run.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A company the funding-scout agent surfaced (or a user added).
+model Company {
+  id          String  @id @default(cuid())
+  /// Normalized lower-cased name used to dedupe across agent runs.
+  dedupeKey   String  @unique
+  name        String
+  domain      String? // website host, e.g. "acme.ai"
+  description String?
+  sector      String? // "AI", "Fintech", "Healthtech", ...
+  location    String? // HQ, e.g. "San Francisco, CA"
+  employees   String? // rough headcount band, when known
+
+  /// CRM pipeline status.
+  status   String  @default("NEW") // NEW | REVIEWING | CONTACTED | QUALIFIED | WON | ARCHIVED
+  priority String  @default("MEDIUM") // LOW | MEDIUM | HIGH
+  assignee String? // employee handle who owns this lead
+  starred  Boolean @default(false)
+
+  /// How this record entered the system.
+  origin String @default("agent") // "agent" | "manual"
+
+  fundingRounds FundingRound[]
+  notes         Note[]
+
+  discoveredByRunId String?
+  discoveredByRun   AgentRun? @relation(fields: [discoveredByRunId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([sector])
+}
+
+/// A single funding event attached to a company.
+model FundingRound {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  roundType    String? // "Pre-seed" | "Seed" | "Series A" | ...
+  amountUsd    Float? // amount normalized to USD (absolute dollars)
+  currency     String?   @default("USD")
+  announcedOn  DateTime?
+  leadInvestor String?
+  investors    String? // JSON array of investor names
+  sourceUrl    String?
+  sourceTitle  String?
+  summary      String?
+  createdAt    DateTime  @default(now())
+
+  @@index([companyId])
+  @@index([announcedOn])
+}
+
+/// Free-text CRM note an employee leaves on a lead.
+model Note {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  body      String
+  author    String?  @default("you")
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}
+
+/// One execution of a background agent (the funding scout).
+model AgentRun {
+  id        String @id @default(cuid())
+  agentType String @default("funding-scout")
+  status    String @default("RUNNING") // RUNNING | SUCCESS | ERROR | CANCELLED
+
+  params String? // JSON: { sector, region, lookbackDays, minAmountUsd, limit }
+  model  String?
+
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  durationMs Int?
+
+  companiesFound Int @default(0)
+  roundsFound    Int @default(0)
+  toolCalls      Int @default(0)
+
+  log     String? // JSON array of transcript events
+  summary String?
+  error   String?
+
+  companies Company[]
+
+  @@index([status])
+  @@index([startedAt])
+}
