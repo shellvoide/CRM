@@ -33,7 +33,7 @@ export function StarButton({
       aria-label={on ? "Unstar" : "Star"}
       className={cn(
         "transition-colors",
-        on ? "text-warn" : "text-muted hover:text-warn",
+        on ? "text-fg" : "text-muted hover:text-fg",
       )}
     >
       <Star className="h-4 w-4" fill={on ? "currentColor" : "none"} />

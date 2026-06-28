@@ -23,13 +23,11 @@ export function Topbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-bg/80 px-5 py-3 backdrop-blur-md sm:px-8">
-      <div className="flex min-w-0 items-center gap-2 font-mono text-xs sm:text-sm">
+    <header className="sticky top-0 z-30 flex items-center gap-3 bg-bg px-5 py-3 sm:px-8">
+      <div className="flex min-w-0 items-center gap-1.5 font-mono text-xs sm:text-sm">
         <span className="text-muted">funding@crm</span>
-        <span className="text-muted">:</span>
-        <span className="text-cyan">~</span>
-        <span className="text-accent">$</span>
-        <span className="truncate text-fg/90">{commandFor(pathname)}</span>
+        <span className="text-muted">:~$</span>
+        <span className="truncate text-fg">{commandFor(pathname)}</span>
         <span className="cursor hidden sm:inline" />
       </div>
 
@@ -46,7 +44,7 @@ export function Topbar() {
                 href={item.href}
                 className={cn(
                   "rounded-md px-2 py-1 font-mono text-xs",
-                  active ? "bg-accent-dim text-accent" : "text-muted",
+                  active ? "bg-surface-2 text-fg" : "text-muted",
                 )}
               >
                 {item.label}

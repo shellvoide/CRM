@@ -12,10 +12,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <div className="mb-1 font-mono text-xs text-muted">
-          <span className="text-accent">$</span> {command}
-        </div>
-        <h1 className="font-mono text-2xl font-semibold tracking-tight text-fg glow-text">
+        <div className="mb-1 font-mono text-xs text-muted">$ {command}</div>
+        <h1 className="font-mono text-2xl font-semibold tracking-tight text-fg">
           {title}
         </h1>
         {subtitle && (

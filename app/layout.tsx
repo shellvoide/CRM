@@ -24,10 +24,9 @@ export default function RootLayout({
             <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-7 sm:px-8">
               {children}
             </main>
-            <footer className="border-t px-8 py-5 text-center font-mono text-xs text-muted">
-              <span className="prompt" />
-              FundingCRM · background agents powered by a pi-style adapter ·
-              built for deal teams
+            <footer className="px-8 py-5 text-center font-mono text-xs text-muted">
+              FundingCRM · background agents powered by the Pi SDK · built for
+              deal teams
             </footer>
           </div>
         </div>

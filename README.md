@@ -75,20 +75,21 @@ npm run dev                 # http://localhost:3000
 
 ### Environment
 
-| Var                 | Purpose                                                        |
-| ------------------- | ------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY` | **Required for live runs.** Credential Pi uses to reach Claude.|
-| `AGENT_MODEL`       | Pi catalog model id (default `claude-sonnet-4-6`).            |
-| `AGENT_SDK`         | LLM SDK (only `pi`).                                          |
-| `SEARCH_PROVIDER`   | `tavily` (default) or `serper`.                               |
+| Var                       | Purpose                                                              |
+| ------------------------- | ------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`       | Claude API key. **Set this or `CLAUDE_CODE_OAUTH_TOKEN` for live runs.** |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Claude OAuth token from `claude setup-token` (prefix `sk-ant-oat`). Alternative to the API key. |
+| `AGENT_MODEL`             | Pi catalog model id (default `claude-sonnet-4-6`).                  |
+| `SEARCH_PROVIDER`         | `tavily` (default) or `serper`.                                     |
 | `TAVILY_API_KEY`    | Required if `SEARCH_PROVIDER=tavily`.                         |
 | `SERPER_API_KEY`    | Required if `SEARCH_PROVIDER=serper`.                         |
 | `DATABASE_URL`      | SQLite path (default `file:./dev.db`).                        |
+| `SHOW_DEMO_DATA`    | `true` (default) shows the seeded demo leads; `false` hides all demo records so only real, agent-discovered leads appear. |
 | `AGENT_RUN_SECRET`  | Optional shared secret to gate the run API (for cron).        |
 
 Without the keys, the UI and demo data work fully; only **live** agent runs need
-`ANTHROPIC_API_KEY` + a search key. A run started without them ends cleanly with a
-"key not set" message in the transcript.
+`ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN`) + a search key. A run started
+without them ends cleanly with a "no credentials" message in the transcript.
 
 ### Run a scout
 

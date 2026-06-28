@@ -9,10 +9,8 @@ import {
   Loader2,
   CheckCircle2,
   AlertTriangle,
-  Terminal,
 } from "lucide-react";
 import { SECTORS } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 
 interface RunState {
   status: string;
@@ -39,7 +37,6 @@ export function AgentLauncher() {
   const [limit, setLimit] = useState(8);
   const [notes, setNotes] = useState("");
 
-  // Poll the run while it's active.
   useEffect(() => {
     if (!runId) return;
     const tick = async () => {
@@ -49,7 +46,7 @@ export function AgentLauncher() {
       setRun(data);
       if (data.status !== "RUNNING") {
         if (pollRef.current) clearInterval(pollRef.current);
-        router.refresh(); // pull fresh companies into the page behind the modal
+        router.refresh();
       }
     };
     tick();
@@ -112,19 +109,15 @@ export function AgentLauncher() {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:p-8"
           onClick={() => !running && setOpen(false)}
         >
           <div
-            className="card mt-6 w-full max-w-lg p-0 shadow-glow animate-fade-up"
+            className="card mt-6 w-full max-w-lg animate-fade-up p-0"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Title bar */}
-            <div className="flex items-center justify-between border-b px-5 py-3">
-              <div className="flex items-center gap-2 font-mono text-sm">
-                <Terminal className="h-4 w-4 text-accent" />
-                <span className="text-accent">$</span> scout --discover
-              </div>
+            <div className="flex items-center justify-between px-5 py-3">
+              <div className="font-mono text-sm text-muted">$ scout --discover</div>
               <button
                 onClick={() => !running && setOpen(false)}
                 disabled={running}
@@ -134,9 +127,8 @@ export function AgentLauncher() {
               </button>
             </div>
 
-            {/* Body: form before launch, live transcript after */}
             {!runId && !finished ? (
-              <div className="space-y-4 p-5">
+              <div className="space-y-4 p-5 pt-0">
                 <p className="font-mono text-xs text-muted">
                   Dispatch a background agent to find companies that recently
                   raised. It searches the web, verifies sources, and files each
@@ -226,7 +218,12 @@ export function AgentLauncher() {
                 </button>
               </div>
             ) : (
-              <RunView run={run} running={running} onReset={reset} onClose={() => setOpen(false)} />
+              <RunView
+                run={run}
+                running={running}
+                onReset={reset}
+                onClose={() => setOpen(false)}
+              />
             )}
           </div>
         </div>
@@ -264,22 +261,22 @@ function RunView({
   onClose: () => void;
 }) {
   return (
-    <div className="p-5">
+    <div className="p-5 pt-0">
       <div className="mb-3 flex items-center gap-2 font-mono text-sm">
         {running ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin text-accent" />
-            <span className="text-accent">agent running…</span>
+            <Loader2 className="h-4 w-4 animate-spin text-muted" />
+            <span className="text-fg">agent running…</span>
           </>
         ) : run?.status === "ERROR" ? (
           <>
             <AlertTriangle className="h-4 w-4 text-danger" />
-            <span style={{ color: "var(--danger)" }}>run failed</span>
+            <span className="text-danger">run failed</span>
           </>
         ) : (
           <>
-            <CheckCircle2 className="h-4 w-4 text-accent" />
-            <span className="text-accent">run complete</span>
+            <CheckCircle2 className="h-4 w-4 text-muted" />
+            <span className="text-fg">run complete</span>
           </>
         )}
       </div>
@@ -290,30 +287,29 @@ function RunView({
         <Stat label="tool calls" value={run?.toolCalls ?? 0} />
       </div>
 
-      {/* Live transcript */}
-      <div className="scanlines max-h-52 overflow-y-auto rounded-md border bg-black/40 p-3 font-mono text-[11px] leading-relaxed">
+      <div className="max-h-52 overflow-y-auto rounded-md bg-surface-2 p-3 font-mono text-[11px] leading-relaxed">
         {(run?.log ?? []).length === 0 && (
           <div className="text-muted">booting agent…</div>
         )}
         {(run?.log ?? []).map((e, i) => (
           <div key={i} className="flex gap-2">
             <span className="text-muted">{(e.t / 1000).toFixed(1)}s</span>
-            <span className={cn("shrink-0", kindColor(e.kind))}>
+            <span className={e.kind === "error" ? "text-danger" : "text-muted"}>
               {kindGlyph(e.kind)}
             </span>
-            <span className="text-fg/90">{e.label}</span>
+            <span className="text-fg">{e.label}</span>
           </div>
         ))}
-        {running && <span className="cursor text-accent" />}
+        {running && <span className="cursor" />}
       </div>
 
       {run?.error && (
-        <p className="mt-3 rounded-md border border-danger/30 bg-danger/5 p-2 font-mono text-[11px]" style={{ color: "var(--danger)" }}>
+        <p className="mt-3 rounded-md bg-surface-2 p-2 font-mono text-[11px] text-danger">
           {run.error}
         </p>
       )}
       {run?.summary && !running && (
-        <p className="mt-3 rounded-md border bg-surface-2/60 p-3 text-sm text-fg/90">
+        <p className="mt-3 rounded-md bg-surface-2 p-3 text-sm text-fg">
           {run.summary}
         </p>
       )}
@@ -334,19 +330,13 @@ function RunView({
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-md border bg-surface-2/60 p-2 text-center">
-      <div className="text-lg text-accent">{value}</div>
+    <div className="rounded-md bg-surface-2 p-2 text-center">
+      <div className="text-lg text-fg">{value}</div>
       <div className="text-[10px] uppercase text-muted">{label}</div>
     </div>
   );
 }
 
-function kindColor(kind: string) {
-  if (kind === "tool_call") return "text-cyan";
-  if (kind === "error") return "text-[color:var(--danger)]";
-  if (kind === "done") return "text-accent";
-  return "text-muted";
-}
 function kindGlyph(kind: string) {
   if (kind === "tool_call") return "→";
   if (kind === "tool_result") return "←";

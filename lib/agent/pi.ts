@@ -9,9 +9,10 @@
  *
  * Pi is multi-provider: the same code talks to Claude, GPT, or any
  * custom Anthropic/OpenAI-protocol endpoint. The provider is resolved
- * from env (ANTHROPIC_API_KEY → Claude, OPENAI_API_KEY → GPT, the
- * *_BASE_URL pairs → custom endpoints). The Anthropic API key is just a
- * credential here — we no longer depend on `@anthropic-ai/sdk` directly.
+ * from env (ANTHROPIC_API_KEY → Claude, CLAUDE_CODE_OAUTH_TOKEN → Claude
+ * via OAuth, OPENAI_API_KEY → GPT, the *_BASE_URL pairs → custom
+ * endpoints). The Anthropic credential is just that — we no longer depend
+ * on `@anthropic-ai/sdk` directly.
  */
 import { setMaxListeners } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -33,6 +34,7 @@ import type { AgentEvent, AgentRunOptions, AgentTool, IAgentSdk } from "./types"
 
 type ResolvedProvider =
   | { kind: "anthropic"; apiKey: string }
+  | { kind: "oauth"; token: string }
   | { kind: "openai"; apiKey: string }
   | { kind: "custom-anthropic"; baseUrl: string; authToken: string }
   | { kind: "custom-openai"; baseUrl: string; authToken: string };
@@ -54,12 +56,17 @@ function resolveProvider(
       authToken: env.OPENAI_API_KEY,
     };
   }
+  // Explicit API key wins; otherwise fall back to a Claude OAuth token
+  // (from `claude setup-token`, prefix `sk-ant-oat`). Pi-ai detects the
+  // prefix and switches to Bearer auth + the OAuth beta headers itself.
   if (env.ANTHROPIC_API_KEY) return { kind: "anthropic", apiKey: env.ANTHROPIC_API_KEY };
+  const oauthToken = env.CLAUDE_CODE_OAUTH_TOKEN || env.ANTHROPIC_OAUTH_TOKEN;
+  if (oauthToken) return { kind: "oauth", token: oauthToken };
   if (env.OPENAI_API_KEY) return { kind: "openai", apiKey: env.OPENAI_API_KEY };
   return {
     error:
-      "No LLM credentials found. Set ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY (GPT) in .env " +
-      "to run the agent against live data.",
+      "No LLM credentials found. Set ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN (Claude) " +
+      "or OPENAI_API_KEY (GPT) in .env to run the agent against live data.",
   };
 }
 
@@ -86,6 +93,11 @@ function setupProvider(
   switch (provider.kind) {
     case "anthropic":
       authStorage.setRuntimeApiKey("anthropic", provider.apiKey);
+      return { providerName: "anthropic" };
+    case "oauth":
+      // Pi-ai's Anthropic provider detects the `sk-ant-oat` prefix and
+      // uses Bearer auth + OAuth/Claude-Code beta headers automatically.
+      authStorage.setRuntimeApiKey("anthropic", provider.token);
       return { providerName: "anthropic" };
     case "openai":
       authStorage.setRuntimeApiKey("openai", provider.apiKey);

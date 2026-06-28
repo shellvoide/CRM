@@ -13,13 +13,6 @@ interface LogEvent {
   label: string;
 }
 
-function runColor(status: string): string {
-  if (status === "SUCCESS") return "#4ade80";
-  if (status === "ERROR") return "#f87171";
-  if (status === "RUNNING") return "#fbbf24";
-  return "#6b7a82";
-}
-
 export default async function AgentsPage() {
   const runs = await getRuns(30);
 
@@ -28,7 +21,7 @@ export default async function AgentsPage() {
       <PageHeader
         command="scout agents --runs"
         title="Background scouts"
-        subtitle="Each run dispatches an agent that searches the web for fresh raises and files them as leads — through a small pi-style provider adapter."
+        subtitle="Each run dispatches an agent that searches the web for fresh raises and files them as leads — through the Pi SDK behind one adapter interface."
         action={<AgentLauncher />}
       />
 
@@ -48,12 +41,12 @@ export default async function AgentsPage() {
           {
             icon: Cpu,
             title: "3 · adapter",
-            body: "All model traffic runs through one IAgentSdk adapter — swap Claude for another provider without touching the loop.",
+            body: "All model traffic runs through one IAgentSdk adapter over the Pi SDK — swap providers without touching the loop.",
           },
         ].map((c) => (
           <div key={c.title} className="card p-4">
-            <c.icon className="mb-2 h-4 w-4 text-accent" />
-            <div className="mb-1 font-mono text-xs text-accent">{c.title}</div>
+            <c.icon className="mb-2 h-4 w-4 text-muted" />
+            <div className="mb-1 font-mono text-xs text-fg">{c.title}</div>
             <p className="text-xs text-muted">{c.body}</p>
           </div>
         ))}
@@ -61,28 +54,19 @@ export default async function AgentsPage() {
 
       {/* Run history */}
       <section>
-        <h2 className="mb-3 font-mono text-sm text-fg">
-          <span className="text-accent">›</span> run history
-        </h2>
+        <h2 className="mb-3 font-mono text-sm text-fg">run history</h2>
         <div className="space-y-2">
           {runs.map((run) => {
             const params = safeJson<Record<string, unknown>>(run.params, {});
             const log = safeJson<LogEvent[]>(run.log, []);
             return (
-              <details key={run.id} className="card group">
+              <details key={run.id} className="card">
                 <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: runColor(run.status) }}
-                  />
                   <Bot className="h-4 w-4 shrink-0 text-muted" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 font-mono text-sm">
                       <span className="text-fg">{run.agentType}</span>
-                      <span
-                        className="text-[11px]"
-                        style={{ color: runColor(run.status) }}
-                      >
+                      <span className="text-xs text-muted">
                         {run.status.toLowerCase()}
                       </span>
                     </div>
@@ -100,7 +84,7 @@ export default async function AgentsPage() {
                   </div>
                   <div className="hidden shrink-0 gap-4 font-mono text-xs text-muted sm:flex">
                     <span>
-                      <span className="text-accent">{run.companiesFound}</span> leads
+                      <span className="text-fg">{run.companiesFound}</span> leads
                     </span>
                     <span>
                       <span className="text-fg">{run.toolCalls}</span> calls
@@ -111,19 +95,16 @@ export default async function AgentsPage() {
                   </div>
                 </summary>
 
-                <div className="border-t px-4 py-3">
+                <div className="px-4 pb-4">
                   {run.summary && (
-                    <p className="mb-3 text-sm text-fg/90">{run.summary}</p>
+                    <p className="mb-3 text-sm text-fg">{run.summary}</p>
                   )}
                   {run.error && (
-                    <p
-                      className="mb-3 rounded-md border border-danger/30 bg-danger/5 p-2 font-mono text-[11px]"
-                      style={{ color: "var(--danger)" }}
-                    >
+                    <p className="mb-3 rounded-md bg-surface-2 p-2 font-mono text-[11px] text-danger">
                       {run.error}
                     </p>
                   )}
-                  <div className="scanlines max-h-72 overflow-y-auto rounded-md border bg-black/40 p-3 font-mono text-[11px] leading-relaxed">
+                  <div className="max-h-72 overflow-y-auto rounded-md bg-surface-2 p-3 font-mono text-[11px] leading-relaxed">
                     {log.length === 0 && (
                       <span className="text-muted">no transcript recorded.</span>
                     )}
@@ -132,8 +113,8 @@ export default async function AgentsPage() {
                         <span className="text-muted">
                           {(e.t / 1000).toFixed(1)}s
                         </span>
-                        <span className="text-cyan">{e.kind}</span>
-                        <span className="text-fg/90">{e.label}</span>
+                        <span className="text-muted">{e.kind}</span>
+                        <span className="text-fg">{e.label}</span>
                       </div>
                     ))}
                   </div>

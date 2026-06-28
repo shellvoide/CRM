@@ -3,51 +3,35 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────────
-   FundingCRM theme — dark "terminal / hacker" aesthetic, inspired
-   by shameerkashif.me: near-black canvas, faint grid, monospace
-   prompts, neon-green accent with a cyan secondary.
-
-   Each palette color is declared twice: a full-color var (--accent)
-   for direct CSS / inline styles, and an RGB-channel var (--accent-ch)
-   that Tailwind wires through `rgb(var(--x) / <alpha-value>)` so the
-   `/opacity` modifier works on our custom tokens.
+   FundingCRM theme — flat, minimal, near-monochrome dark.
+   No borders, shadows, gradients or colored dots. Hierarchy comes
+   from a few solid background shades; one restrained accent.
    ───────────────────────────────────────────────────────────── */
 
 :root {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --bg: #07090a;
-  --bg-ch: 7 9 10;
-  --surface: #0c1012;
-  --surface-ch: 12 16 18;
-  --surface-2: #11171a;
-  --surface-2-ch: 17 23 26;
-  --fg: #d8e3dd;
-  --fg-ch: 216 227 221;
-  --muted: #6b7a82;
-  --muted-ch: 107 122 130;
+  --bg: #0a0a0b;
+  --bg-ch: 10 10 11;
+  --surface: #161618;
+  --surface-ch: 22 22 24;
+  --surface-2: #1f1f22;
+  --surface-2-ch: 31 31 34;
+  --surface-3: #2a2a2e;
+  --surface-3-ch: 42 42 46;
+  --fg: #e7e7e9;
+  --fg-ch: 231 231 233;
+  --muted: #8a8a90;
+  --muted-ch: 138 138 144;
 
   --accent: #4ade80;
   --accent-ch: 74 222 128;
-  --cyan: #22d3ee;
-  --cyan-ch: 34 211 238;
-  --warn: #fbbf24;
-  --warn-ch: 251 191 36;
-  --danger: #f87171;
-  --danger-ch: 248 113 113;
-
-  --accent-dim: rgba(74, 222, 128, 0.28);
-  --accent-glow: rgba(74, 222, 128, 0.35);
-  --border: rgba(126, 224, 178, 0.1);
-  --border-strong: rgba(126, 224, 178, 0.22);
+  --danger: #e5705f;
+  --danger-ch: 229 112 95;
 }
 
 @layer base {
-  * {
-    border-color: var(--border);
-  }
-
   html {
     color-scheme: dark;
   }
@@ -58,30 +42,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
-    background-image:
-      radial-gradient(900px 480px at 78% -8%, rgba(74, 222, 128, 0.08), transparent 70%),
-      radial-gradient(700px 420px at 0% 0%, rgba(34, 211, 238, 0.06), transparent 65%),
-      linear-gradient(var(--bg), var(--bg));
-    background-attachment: fixed;
-  }
-
-  /* Faint grid overlay, fixed so it reads like a CRT canvas. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(126, 224, 178, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(126, 224, 178, 0.035) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(circle at 50% 0%, black, transparent 85%);
   }
 
   ::selection {
-    background: var(--accent-dim);
-    color: #eafff4;
+    background: var(--surface-3);
+    color: var(--fg);
   }
 
   ::-webkit-scrollbar {
@@ -92,86 +57,66 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(126, 224, 178, 0.16);
+    background: var(--surface-3);
     border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(126, 224, 178, 0.3);
-    background-clip: content-box;
   }
 }
 
 @layer components {
+  /* Panels: separated from the page by a lighter solid background. */
   .card {
-    @apply rounded-xl border bg-surface/70 backdrop-blur-sm;
-    border-color: var(--border);
+    @apply rounded-lg bg-surface;
   }
-
   .card-hover {
     @apply transition-colors;
   }
   .card-hover:hover {
-    border-color: var(--border-strong);
+    background-color: var(--surface-2);
   }
 
   .prompt::before {
     content: "$ ";
-    color: var(--accent);
+    color: var(--muted);
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border px-3 py-1.5 font-mono text-sm
-           transition-all disabled:cursor-not-allowed disabled:opacity-50;
-    border-color: var(--border-strong);
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-surface-2 px-3 py-1.5
+           font-mono text-sm text-fg transition-colors
+           disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
+    background-color: var(--surface-3);
   }
 
   .btn-primary {
-    @apply btn;
-    background: var(--accent-dim);
-    border-color: var(--accent);
-    color: #defff0;
+    @apply btn text-[#0a0a0b];
+    background-color: var(--accent);
   }
   .btn-primary:hover:not(:disabled) {
-    box-shadow: 0 0 18px -4px var(--accent-glow);
-    color: #ffffff;
+    background-color: #3fcf72;
+    color: #0a0a0b;
   }
 
+  /* Inputs are borderless; focus just lightens the field. */
   .input {
-    @apply w-full rounded-md border bg-surface-2 px-3 py-2 font-mono text-sm text-fg
-           placeholder:text-muted focus:outline-none;
-    border-color: var(--border);
+    @apply w-full rounded-md bg-surface-2 px-3 py-2 font-mono text-sm text-fg
+           placeholder:text-muted;
   }
   .input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent-dim);
+    outline: none;
+    background-color: var(--surface-3);
   }
 }
 
 @layer utilities {
-  .glow-text {
-    text-shadow: 0 0 18px var(--accent-glow);
-  }
   .text-balance {
     text-wrap: balance;
   }
+  /* Subtle terminal cursor — one muted character, no color. */
   .cursor::after {
     content: "▍";
-    color: var(--accent);
+    color: var(--muted);
     margin-left: 2px;
     @apply animate-blink;
-  }
-  .scanlines {
-    background-image: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 2px,
-      rgba(0, 0, 0, 0.16) 3px
-    );
   }
 }

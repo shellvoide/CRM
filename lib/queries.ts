@@ -5,6 +5,25 @@
 import { prisma } from "@/lib/db";
 import { safeJson } from "@/lib/utils";
 
+/**
+ * Demo-data gate. SHOW_DEMO_DATA defaults to "true" — the seeded dummy
+ * leads are visible. Set it to "false" to hide everything flagged `demo`
+ * so only real, agent-discovered (or manually added) records show.
+ */
+export function showDemoData(): boolean {
+  return (process.env.SHOW_DEMO_DATA ?? "true").toLowerCase() !== "false";
+}
+
+/** `where` fragment for Company queries (scalar `demo` field). */
+function companyDemoWhere(): Record<string, unknown> {
+  return showDemoData() ? {} : { demo: false };
+}
+
+/** `where` fragment for queries scoped through a company relation. */
+function viaCompanyDemoWhere(): Record<string, unknown> {
+  return showDemoData() ? {} : { company: { demo: false } };
+}
+
 export interface CompanyFilters {
   status?: string;
   sector?: string;
@@ -24,7 +43,7 @@ export function latestRound<
 }
 
 export async function listCompanies(filters: CompanyFilters = {}) {
-  const where: Record<string, unknown> = {};
+  const where: Record<string, unknown> = { ...companyDemoWhere() };
   if (filters.status) where.status = filters.status;
   if (filters.sector) where.sector = filters.sector;
   if (filters.search) {
@@ -76,14 +95,27 @@ export async function getCompany(id: string) {
 }
 
 export async function getDashboardStats() {
+  const companyWhere = companyDemoWhere();
+  const roundWhere = viaCompanyDemoWhere();
+  const runWhere = showDemoData() ? {} : { demo: false };
+
   const [companies, rounds, runs, byStatusRaw] = await Promise.all([
-    prisma.company.count(),
+    prisma.company.count({ where: companyWhere }),
     prisma.fundingRound.findMany({
+      where: roundWhere,
       include: { company: true },
       orderBy: { announcedOn: "desc" },
     }),
-    prisma.agentRun.findMany({ orderBy: { startedAt: "desc" }, take: 5 }),
-    prisma.company.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.agentRun.findMany({
+      where: runWhere,
+      orderBy: { startedAt: "desc" },
+      take: 5,
+    }),
+    prisma.company.groupBy({
+      by: ["status"],
+      where: companyWhere,
+      _count: { _all: true },
+    }),
   ]);
 
   const totalRaised = rounds.reduce((sum, r) => sum + (r.amountUsd ?? 0), 0);
@@ -94,6 +126,7 @@ export async function getDashboardStats() {
   // Sector breakdown by company count.
   const sectorCounts = await prisma.company.groupBy({
     by: ["sector"],
+    where: companyWhere,
     _count: { _all: true },
   });
   const bySector = sectorCounts
@@ -119,5 +152,9 @@ export async function getDashboardStats() {
 }
 
 export async function getRuns(take = 30) {
-  return prisma.agentRun.findMany({ orderBy: { startedAt: "desc" }, take });
+  return prisma.agentRun.findMany({
+    where: showDemoData() ? {} : { demo: false },
+    orderBy: { startedAt: "desc" },
+    take,
+  });
 }

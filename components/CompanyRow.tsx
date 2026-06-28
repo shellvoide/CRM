@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
-import { MapPin, MessageSquare, ArrowUpRight } from "lucide-react";
-import { StatusBadge, PriorityBadge, SectorTag } from "./Badge";
+import { MapPin, MessageSquare } from "lucide-react";
+import { StatusText } from "./Badge";
 import { StarButton } from "./StarButton";
 import { formatMoney } from "@/lib/utils";
 
@@ -40,22 +40,19 @@ export function CompanyRow({ company }: { company: CompanyRowData }) {
   return (
     <Link
       href={`/companies/${company.id}`}
-      className="card card-hover group flex items-center gap-4 px-4 py-3"
+      className="card card-hover flex items-center gap-4 px-4 py-3"
     >
-      <div className="flex items-center gap-2.5">
-        <StarButton companyId={company.id} starred={company.starred} />
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-surface-2 font-mono text-sm text-accent">
-          {company.name.charAt(0).toUpperCase()}
-        </div>
+      <StarButton companyId={company.id} starred={company.starred} />
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-surface-2 font-mono text-sm text-muted">
+        {company.name.charAt(0).toUpperCase()}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate font-medium text-fg group-hover:text-accent">
-            {company.name}
-          </span>
-          <SectorTag sector={company.sector} />
-          <PriorityBadge priority={company.priority} />
+          <span className="truncate font-medium text-fg">{company.name}</span>
+          {company.sector && (
+            <span className="font-mono text-xs text-muted">· {company.sector}</span>
+          )}
         </div>
         <div className="mt-0.5 flex items-center gap-3 truncate text-xs text-muted">
           {company.location && (
@@ -71,26 +68,22 @@ export function CompanyRow({ company }: { company: CompanyRowData }) {
       </div>
 
       <div className="hidden shrink-0 text-right sm:block">
-        <div className="font-mono text-sm text-accent">
-          {formatMoney(round?.amountUsd)}
-        </div>
+        <div className="font-mono text-sm text-fg">{formatMoney(round?.amountUsd)}</div>
         <div className="text-[11px] text-muted">
           {round?.roundType ?? "—"}
           {when && ` · ${formatDistanceToNow(when, { addSuffix: true })}`}
         </div>
       </div>
 
-      <div className="hidden shrink-0 items-center gap-3 md:flex">
+      <div className="hidden w-24 shrink-0 items-center justify-end gap-3 md:flex">
         {company._count && company._count.notes > 0 && (
           <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted">
             <MessageSquare className="h-3 w-3" />
             {company._count.notes}
           </span>
         )}
-        <StatusBadge status={company.status} />
+        <StatusText status={company.status} />
       </div>
-
-      <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
     </Link>
   );
 }

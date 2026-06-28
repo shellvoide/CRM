@@ -255,11 +255,16 @@ const SEEDS: Seed[] = [
 async function main() {
   console.log("Seeding FundingCRM…");
 
+  // Dev convenience: clear transient run logs so the demo run is the only
+  // one on a fresh seed (keeps SHOW_DEMO_DATA filtering predictable).
+  await prisma.agentRun.deleteMany({});
+
   // A sample completed agent run we attribute discoveries to.
   const run = await prisma.agentRun.create({
     data: {
       agentType: "funding-scout",
       status: "SUCCESS",
+      demo: true,
       model: "claude-sonnet-4-6",
       params: JSON.stringify({ lookbackDays: 30, limit: 8 }),
       startedAt: daysAgo(0),
@@ -285,7 +290,9 @@ async function main() {
     const key = dedupeKey(s.name);
     const company = await prisma.company.upsert({
       where: { dedupeKey: key },
-      update: {},
+      // Re-running the seed re-flags existing rows as demo and relinks them
+      // to the fresh demo run (the demo columns may have been added later).
+      update: { demo: true, discoveredByRunId: run.id },
       create: {
         dedupeKey: key,
         name: s.name,
@@ -299,6 +306,7 @@ async function main() {
         assignee: s.assignee,
         starred: s.starred ?? false,
         origin: "agent",
+        demo: true,
         discoveredByRunId: run.id,
         createdAt: daysAgo(s.round.announcedDaysAgo),
         fundingRounds: {

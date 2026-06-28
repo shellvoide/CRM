@@ -32,6 +32,9 @@ model Company {
   /// How this record entered the system.
   origin String @default("agent") // "agent" | "manual"
 
+  /// Seeded demo record — hidden when SHOW_DEMO_DATA is off.
+  demo Boolean @default(false)
+
   fundingRounds FundingRound[]
   notes         Note[]
 
@@ -82,6 +85,9 @@ model AgentRun {
   id        String @id @default(cuid())
   agentType String @default("funding-scout")
   status    String @default("RUNNING") // RUNNING | SUCCESS | ERROR | CANCELLED
+
+  /// Seeded demo run — hidden when SHOW_DEMO_DATA is off.
+  demo Boolean @default(false)
 
   params String? // JSON: { sector, region, lookbackDays, minAmountUsd, limit }
   model  String?
